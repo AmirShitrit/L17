@@ -7,6 +7,6 @@ tasks:
       - pip install -r requirements.txt
 
   default:
-    desc: Run the clustering program
+    desc: Run the clustering program with PCA and t-SNE visualization
     cmds:
-      - python3 kmeans_clustering.py
+      - python3 dimension_reduction.py
