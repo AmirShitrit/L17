@@ -15,3 +15,13 @@
 7. Do the same (in a separate file, of course) for T-SNE. When running the program, show the two charts in two seperate windows.
 
 8. merge all 3 python files into one named dimension_reduction.py that shows both PCA and T-SNE plots in two separate charts/windows.
+
+9. rename @docs/PROMPTS.md to raw-prompts.md and generate a new PROMPT.md file based on raw-prompts, but make it more professional.
+
+10. - Generate a professional and well-structured README.md file for a software project following best practices. Include sections such as:
+  - Project title
+  - Features
+  - Detailed description of the theory and solution
+  - Installation instructions
+  - Usage examples
+  - Include screenshots that visualize the examples
