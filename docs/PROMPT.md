@@ -63,6 +63,7 @@ The project implements a complete machine learning pipeline for clustering sente
 - Implement PCA from scratch using NumPy (eigenvalue decomposition)
 - Visualize clustered data on the principal component axes
 - Display explained variance for the principal components
+- Display a Scree plot for the selected principal components.
 
 ### 7. t-SNE Implementation
 

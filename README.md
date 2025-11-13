@@ -274,6 +274,14 @@ Visualizations saved as 'pca_clusters_plot.png' and 'tsne_clusters_plot.png'
 
 Two visualization windows open displaying the clustered data in both PCA and t-SNE spaces.
 
+**Step 6: Scree Plots**
+```
+Generating scree plots...
+Scree plots saved as 'scree_plots.png'
+```
+
+A combined visualization showing the PCA scree plot and t-SNE convergence plot opens, providing insights into variance explanation and optimization quality.
+
 ## Visualization Examples
 
 ### PCA Visualization
@@ -299,6 +307,39 @@ Two visualization windows open displaying the clustered data in both PCA and t-S
 - **Local neighborhoods**: Similar sentences are positioned closer together
 - **Visual distinction**: Clearer boundaries between different topic categories
 - **Perplexity effect**: Setting of 30 balances local vs. global structure
+
+### Scree Plots
+
+![Scree Plots](scree_plots.png)
+
+**PCA Scree Plot (Left):**
+A scree plot visualizes the explained variance for each principal component, helping determine the optimal number of components to retain.
+
+- **Blue bars**: Individual explained variance percentage for each component
+- **Red line**: Cumulative explained variance across components
+- **Elbow point**: Where the curve flattens indicates diminishing returns
+- **Component selection**: Shows first 20 components (or fewer if less available)
+- **Interpretation**: The steep drop after the first few components indicates that most variance is captured by the initial principal components
+
+**Key insights:**
+- PC1 and PC2 capture the majority of variance in the data
+- Rapid decline suggests strong dimensionality reduction effectiveness
+- Cumulative variance helps decide how many components needed for desired coverage
+
+**t-SNE Convergence Plot (Right):**
+Since t-SNE is an iterative optimization algorithm, this plot tracks the KL divergence over iterations to show convergence quality.
+
+- **Green curve**: KL divergence at each iteration
+- **Shaded area**: Visual emphasis of convergence trajectory
+- **Red dashed line**: Final converged KL divergence value
+- **Descending pattern**: Shows successful optimization
+- **Plateau region**: Indicates convergence has been achieved
+
+**Key insights:**
+- Steady decrease shows successful gradient descent optimization
+- Momentum switch at iteration 250 often causes visible change in slope
+- Lower final KL divergence indicates better embedding quality
+- Convergence assessment helps validate t-SNE results
 
 ### Comparison: PCA vs. t-SNE
 
@@ -339,6 +380,7 @@ L17/
 │
 ├── pca_clusters_plot.png      # PCA visualization (generated)
 ├── tsne_clusters_plot.png     # t-SNE visualization (generated)
+├── scree_plots.png            # PCA scree & t-SNE convergence plots (generated)
 │
 ├── README.md                  # This file
 │

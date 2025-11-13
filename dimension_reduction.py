@@ -230,6 +230,7 @@ class PCA:
         self.mean = None
         self.components = None
         self.explained_variance = None
+        self.explained_variance_all = None
 
     def fit(self, X):
         """Fit PCA by computing principal components."""
@@ -248,6 +249,9 @@ class PCA:
         idx = np.argsort(eigenvalues)[::-1]
         eigenvalues = eigenvalues[idx]
         eigenvectors = eigenvectors[:, idx]
+
+        # Store all eigenvalues for scree plot
+        self.explained_variance_all = np.real(eigenvalues)
 
         # Store the first n_components eigenvectors
         self.components = eigenvectors[:, :self.n_components].T
@@ -275,6 +279,7 @@ class TSNE:
         self.learning_rate = learning_rate
         self.n_iter = n_iter
         self.random_state = random_state
+        self.kl_divergence_history = []
 
     def fit_transform(self, X):
         """Fit and transform data using t-SNE."""
@@ -296,11 +301,18 @@ class TSNE:
         Y_velocity = np.zeros_like(Y)
         gains = np.ones_like(Y)
 
+        # Reset KL divergence history
+        self.kl_divergence_history = []
+
         # Gradient descent optimization
         print(f"Optimizing t-SNE embedding for {self.n_iter} iterations...")
         for iteration in range(self.n_iter):
             # Compute pairwise affinities in low-dimensional space
             Q = self._compute_low_dim_affinities(Y)
+
+            # Compute and store KL divergence
+            kl_divergence = self._compute_kl_divergence(P, Q)
+            self.kl_divergence_history.append(kl_divergence)
 
             # Compute gradient
             gradient = self._compute_gradient(P, Q, Y)
@@ -323,7 +335,6 @@ class TSNE:
 
             # Print progress
             if (iteration + 1) % 100 == 0:
-                kl_divergence = self._compute_kl_divergence(P, Q)
                 print(f"  Iteration {iteration + 1}/{self.n_iter}, KL divergence: {kl_divergence:.4f}")
 
         return Y
@@ -485,6 +496,62 @@ def visualize_both(X_pca, X_tsne, labels, num_clusters):
     plt.show()
 
 
+def create_scree_plots(pca, tsne):
+    """Create scree plots for PCA and convergence plot for t-SNE."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
+
+    # PCA Scree Plot
+    explained_variance = pca.explained_variance_all
+    total_variance = np.sum(explained_variance)
+    variance_ratio = explained_variance / total_variance * 100
+    cumulative_variance_ratio = np.cumsum(variance_ratio)
+
+    n_components_to_show = min(20, len(explained_variance))
+    x_values = np.arange(1, n_components_to_show + 1)
+
+    ax1_twin = ax1.twinx()
+
+    bars = ax1.bar(x_values, variance_ratio[:n_components_to_show],
+                    alpha=0.6, color='steelblue', edgecolor='black', linewidth=0.5,
+                    label='Individual Variance')
+    line = ax1_twin.plot(x_values, cumulative_variance_ratio[:n_components_to_show],
+                          color='darkred', marker='o', linewidth=2, markersize=6,
+                          label='Cumulative Variance')
+
+    ax1.set_xlabel('Principal Component', fontsize=12, fontweight='bold')
+    ax1.set_ylabel('Explained Variance (%)', fontsize=12, fontweight='bold')
+    ax1_twin.set_ylabel('Cumulative Variance (%)', fontsize=12, fontweight='bold')
+    ax1.set_title('PCA Scree Plot', fontsize=14, fontweight='bold')
+    ax1.grid(True, alpha=0.3, axis='y')
+    ax1.set_xticks(x_values)
+
+    lines1, labels1 = ax1.get_legend_handles_labels()
+    lines2, labels2 = ax1_twin.get_legend_handles_labels()
+    ax1.legend(lines1 + lines2, labels1 + labels2, loc='upper right', fontsize=10)
+
+    # t-SNE Convergence Plot
+    iterations = np.arange(1, len(tsne.kl_divergence_history) + 1)
+    ax2.plot(iterations, tsne.kl_divergence_history,
+             color='darkgreen', linewidth=2, alpha=0.8)
+    ax2.fill_between(iterations, tsne.kl_divergence_history,
+                      alpha=0.3, color='lightgreen')
+
+    ax2.set_xlabel('Iteration', fontsize=12, fontweight='bold')
+    ax2.set_ylabel('KL Divergence', fontsize=12, fontweight='bold')
+    ax2.set_title('t-SNE Convergence Plot', fontsize=14, fontweight='bold')
+    ax2.grid(True, alpha=0.3)
+
+    final_kl = tsne.kl_divergence_history[-1]
+    ax2.axhline(y=final_kl, color='red', linestyle='--', linewidth=1,
+                label=f'Final KL: {final_kl:.4f}')
+    ax2.legend(loc='upper right', fontsize=10)
+
+    plt.tight_layout()
+    fig.savefig('scree_plots.png', dpi=300)
+    print("\nScree plots saved as 'scree_plots.png'")
+    plt.show()
+
+
 def main():
     # Parameters
     num_clusters = 3
@@ -519,6 +586,10 @@ def main():
     # Visualize clusters on both PCA and t-SNE axes
     print("\nVisualizing clusters on both PCA and t-SNE axes...")
     visualize_both(sentence_vectors_pca, sentence_vectors_tsne, labels, num_clusters)
+
+    # Create scree plots
+    print("\nGenerating scree plots...")
+    create_scree_plots(pca, tsne)
 
     print("\n" + "="*80)
     print("PCA and t-SNE visualization complete!")
